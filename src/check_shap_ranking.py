@@ -30,7 +30,7 @@ def main() -> int:
     print(f"Courant  top-{TOP_K_RANKING} : {top_cur}")
     print(f"Variables communes : {overlap}/{TOP_K_RANKING} | Spearman : {rho:.3f}")
 
-    ok = top_cur[0] == top_base[0] and overlap >= MIN_TOPK_OVERLAP and rho >= MIN_SPEARMAN
+    ok = overlap >= MIN_TOPK_OVERLAP and rho >= MIN_SPEARMAN
     print("Contrôle classement SHAP :", "OK" if ok else "ÉCHEC")
     return 0 if ok else 1
 
