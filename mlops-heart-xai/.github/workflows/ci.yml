@@ -1,0 +1,48 @@
+name: CI - pipeline MLOps explicable
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  train-test-monitor:
+    runs-on: ubuntu-latest
+    env:
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Entraîner le modèle + l'explainer (MLflow)
+        run: python -m src.train
+
+      - name: Tests (cohérence SHAP + API)
+        run: pytest -v
+
+      - name: Contrôle du classement SHAP vs baseline
+        run: python -m src.check_shap_ranking
+
+      - name: Monitoring - pas de fausse alerte sur un lot sans dérive
+        run: python -m monitoring.drift_report --scenario none --fail-on-alert
+
+      - name: Monitoring - rapport sur un lot avec dérive (informatif)
+        run: python -m monitoring.drift_report --scenario case_mix
+
+      - name: Sauvegarder les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-mlops
+          path: |
+            artifacts/run_info.json
+            artifacts/shap_ranking.json
+            artifacts/*.png
+            artifacts/monitoring/
