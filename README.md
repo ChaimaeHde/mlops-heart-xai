@@ -57,7 +57,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db           # interface MLflow
    manquant sont retirés (297 restants). Cible binaire : présence d'une maladie cardiaque.
    Split stratifié 75 / 25.
 2. **Entraînement** (`src/train.py`) – XGBoost (200 arbres, profondeur 3). Sur le jeu de test :
-   AUC ≈ 0,92, accuracy ≈ 0,89, rappel ≈ 0,89.
+   AUC ≈ 0,92, accuracy ≈ 0,88, rappel ≈ 0,86.
 3. **Explications** – `shap.TreeExplainer`. On enregistre dans MLflow : le résumé global
    (graphiques + classement des variables), les SHAP du jeu de test et leur empreinte SHA-256.
 4. **Versionnement** – le modèle (`heart-risk-xgb`) et l'explainer (`heart-risk-shap-explainer`)
@@ -72,7 +72,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db           # interface MLflow
    `artifacts/predictions_log.jsonl`.
 6. **CI** (`.github/workflows/ci.yml`) – à chaque push : entraînement, tests de cohérence SHAP,
    contrôle du classement SHAP par rapport à `reference/shap_ranking_baseline.json`
-   (même variable n°1, ≥ 4/5 variables communes dans le top-5, Spearman ≥ 0,8), puis
+   ( ≥ 4/5 variables communes dans le top-5, Spearman ≥ 0,8), puis
    monitoring sur un lot sans dérive (doit passer sans alerte).
 7. **Monitoring** (`monitoring/drift_report.py`) – compare la distribution SHAP d'un lot courant à
    la référence (SHAP du jeu de test) : PSI et test de Kolmogorov-Smirnov par variable, plus des
